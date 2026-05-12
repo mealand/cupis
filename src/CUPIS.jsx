@@ -46,25 +46,18 @@ const PAGE_COMPONENTS = {
   user_management: <UserManagement />,
 };
 
-// ── Access Denied screen ─────────────────────────────────────
+// ── Access Denied ────────────────────────────────────────────
 function AccessDenied() {
   return (
     <div style={{
-      height:         "100%",
-      display:        "flex",
-      flexDirection:  "column",
-      alignItems:     "center",
-      justifyContent: "center",
-      gap:            12,
-      fontFamily:     "'Share Tech Mono', monospace",
+      height: "100%", display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center",
+      gap: 12, fontFamily: "'Share Tech Mono', monospace",
     }}>
       <div style={{ fontSize: 48 }}>🔒</div>
       <div style={{
-        fontSize:      18,
-        fontFamily:    "'Rajdhani', sans-serif",
-        fontWeight:    700,
-        color:         "#C8281E",
-        letterSpacing: 2,
+        fontSize: 18, fontFamily: "'Rajdhani', sans-serif",
+        fontWeight: 700, color: "#C8281E", letterSpacing: 2,
       }}>
         ACCESS DENIED
       </div>
@@ -75,19 +68,14 @@ function AccessDenied() {
   );
 }
 
-// ── Loading screen ───────────────────────────────────────────
+// ── Loading Screen ───────────────────────────────────────────
 function LoadingScreen() {
   return (
     <div style={{
-      height:         "100vh",
-      width:          "100vw",
-      background:     "#040D06",
-      display:        "flex",
-      flexDirection:  "column",
-      alignItems:     "center",
-      justifyContent: "center",
-      gap:            16,
-      fontFamily:     "'Share Tech Mono', monospace",
+      height: "100vh", width: "100vw", background: "#040D06",
+      display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center",
+      gap: 16, fontFamily: "'Share Tech Mono', monospace",
     }}>
       {/* NCS flag stripe */}
       <div style={{ display: "flex", width: 80, height: 4, borderRadius: 2, overflow: "hidden", marginBottom: 8 }}>
@@ -98,30 +86,19 @@ function LoadingScreen() {
 
       {/* NCS crest */}
       <div style={{
-        width:          72,
-        height:         72,
-        borderRadius:   "50%",
-        background:     "rgba(26,92,42,0.15)",
-        border:         "2px solid rgba(26,122,60,0.3)",
-        display:        "flex",
-        alignItems:     "center",
-        justifyContent: "center",
-        padding:        6,
-        boxShadow:      "0 0 32px rgba(26,122,60,0.25)",
+        width: 72, height: 72, borderRadius: "50%",
+        background: "rgba(26,92,42,0.15)",
+        border: "2px solid rgba(26,122,60,0.3)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: 6, boxShadow: "0 0 32px rgba(26,122,60,0.25)",
       }}>
-        <img
-          src={ncsCrest}
-          alt="NCS Crest"
-          style={{ width: "100%", height: "100%", objectFit: "contain" }}
-        />
+        <img src={ncsCrest} alt="NCS Crest"
+          style={{ width: "100%", height: "100%", objectFit: "contain" }} />
       </div>
 
       <div style={{
-        fontFamily:    "'Rajdhani', sans-serif",
-        fontSize:      20,
-        fontWeight:    700,
-        color:         "#1A7A3C",
-        letterSpacing: 4,
+        fontFamily: "'Rajdhani', sans-serif", fontSize: 20,
+        fontWeight: 700, color: "#1A7A3C", letterSpacing: 4,
       }}>
         CUPIS
       </div>
@@ -130,34 +107,34 @@ function LoadingScreen() {
         INITIALIZING SYSTEM...
       </div>
 
-      {/* Animated loading bar */}
-      <div style={{
-        width:        200,
-        height:       2,
-        background:   "#0C1C14",
-        borderRadius: 1,
-        overflow:     "hidden",
-      }}>
+      {/* Loading bar */}
+      <div style={{ width: 200, height: 2, background: "#0C1C14", borderRadius: 1, overflow: "hidden" }}>
         <div style={{
-          height:     "100%",
+          height: "100%",
           background: "linear-gradient(90deg, transparent, #1A7A3C, transparent)",
-          animation:  "scan 1.5s linear infinite",
+          animation: "scan 1.5s linear infinite",
         }} />
       </div>
     </div>
   );
 }
 
-// ── Main app ─────────────────────────────────────────────────
+// ── Main App ─────────────────────────────────────────────────
 export default function CUPIS() {
   const { user, role, loading } = useAuth();
-  const [page, setPage] = useState("dashboard");
+  const [page,        setPage]        = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // Redirect if page becomes inaccessible
   useEffect(() => {
-    if (role && !PAGE_ACCESS[page]?.includes(role)) {
-      setPage("dashboard");
-    }
+    if (role && !PAGE_ACCESS[page]?.includes(role)) setPage("dashboard");
   }, [role, page]);
+
+  // Close sidebar on page change (mobile)
+  function handleSetPage(p) {
+    setPage(p);
+    setSidebarOpen(false);
+  }
 
   if (loading) return <LoadingScreen />;
   if (!user)   return <Login onSuccess={() => setPage("dashboard")} />;
@@ -170,10 +147,23 @@ export default function CUPIS() {
       <div className="grid-bg" />
       <div className="scan-line" />
 
-      <Sidebar page={page} setPage={setPage} />
+      {/* Sidebar overlay — mobile only */}
+      <div
+        className={`sidebar-overlay${sidebarOpen ? " open" : ""}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+
+      <Sidebar
+        page={page}
+        setPage={handleSetPage}
+        isOpen={sidebarOpen}
+      />
 
       <div className="main">
-        <Topbar page={page} />
+        <Topbar
+          page={page}
+          onMenuToggle={() => setSidebarOpen(o => !o)}
+        />
         <div className="content">
           {pageContent}
         </div>

@@ -29,7 +29,7 @@ const ROLE_COLORS = {
   administrator:      theme.danger,
 };
 
-export default function Topbar({ page }) {
+export default function Topbar({ page, onMenuToggle }) {
   const { officer, role, zone, hasNationalVisibility, signOut } = useAuth();
   const [clock, setClock] = useState(new Date());
 
@@ -38,14 +38,20 @@ export default function Topbar({ page }) {
     return () => clearInterval(t);
   }, []);
 
-  const title      = PAGE_TITLES[page] ?? page;
-  const roleLabel  = ROLE_LABELS[role] ?? role;
-  const roleColor  = ROLE_COLORS[role] ?? theme.textMuted;
+  const title     = PAGE_TITLES[page] ?? page;
+  const roleLabel = ROLE_LABELS[role] ?? role;
+  const roleColor = ROLE_COLORS[role] ?? theme.textMuted;
 
   return (
     <div className="topbar">
+
+      {/* ── Hamburger — mobile only ── */}
+      <button className="hamburger-btn" onClick={onMenuToggle}>
+        ☰
+      </button>
+
       {/* ── Page title + breadcrumb ── */}
-      <div>
+      <div style={{ minWidth: 0 }}>
         <div className="page-title">{title}</div>
         <div className="page-crumb">
           NCS · CUPIS
@@ -57,8 +63,8 @@ export default function Topbar({ page }) {
 
       <div className="topbar-actions">
 
-        {/* ── NCS motto tag ── */}
-        <div style={{
+        {/* ── NCS motto — hidden on mobile ── */}
+        <div className="topbar-motto" style={{
           display:      "flex",
           alignItems:   "center",
           gap:          6,
@@ -69,64 +75,46 @@ export default function Topbar({ page }) {
           marginRight:  4,
         }}>
           <div style={{
-            width:        5,
-            height:       5,
-            borderRadius: "50%",
-            background:   theme.ncsGold,
+            width: 5, height: 5, borderRadius: "50%",
+            background: theme.ncsGold,
           }} />
           <span style={{
-            fontSize:      9,
-            fontFamily:    "'Share Tech Mono', monospace",
-            color:         theme.ncsGold,
-            letterSpacing: 1.5,
-            textTransform: "uppercase",
+            fontSize: 9, fontFamily: "'Share Tech Mono', monospace",
+            color: theme.ncsGold, letterSpacing: 1.5, textTransform: "uppercase",
           }}>
             Justice & Honesty
           </span>
         </div>
 
-        {/* ── Officer info ── */}
+        {/* ── Officer info — hidden on mobile ── */}
         {officer && (
-          <div style={{
+          <div className="topbar-officer-info" style={{
             fontFamily: "'Share Tech Mono', monospace",
-            fontSize:   11,
-            color:      theme.textDim,
-            marginRight: 8,
-            textAlign:  "right",
+            fontSize: 11, color: theme.textDim,
+            marginRight: 8, textAlign: "right",
           }}>
             <div style={{
-              color:      theme.text,
-              fontWeight: 600,
-              fontSize:   12,
-              fontFamily: "'Rajdhani', sans-serif",
+              color: theme.text, fontWeight: 600,
+              fontSize: 12, fontFamily: "'Rajdhani', sans-serif",
             }}>
               {officer.rank} {officer.full_name}
             </div>
-            <div style={{
-              fontSize:      10,
-              color:         roleColor,
-              letterSpacing: 1,
-            }}>
+            <div style={{ fontSize: 10, color: roleColor, letterSpacing: 1 }}>
               {roleLabel} · {zone?.name ?? (hasNationalVisibility ? "National" : "Unassigned")}
             </div>
           </div>
         )}
 
-        {/* ── Live clock ── */}
-        <div style={{
-          fontFamily:    "'Share Tech Mono', monospace",
-          fontSize:      11,
-          color:         theme.textDim,
-          marginRight:   8,
-          textAlign:     "right",
-          lineHeight:    1.6,
+        {/* ── Live clock — hidden on mobile ── */}
+        <div className="topbar-clock" style={{
+          fontFamily: "'Share Tech Mono', monospace",
+          fontSize: 11, color: theme.textDim,
+          marginRight: 8, textAlign: "right", lineHeight: 1.6,
         }}>
           <div>
             {clock.toLocaleDateString("en-GB", {
-              weekday: "short",
-              day:     "numeric",
-              month:   "short",
-              year:    "numeric",
+              weekday: "short", day: "numeric",
+              month: "short", year: "numeric",
             })}
           </div>
           <div style={{ color: theme.accentBright, fontWeight: 600 }}>
@@ -140,7 +128,7 @@ export default function Topbar({ page }) {
           <div className="notification-dot" />
         </button>
 
-        {/* ── Settings ── */}
+        {/* ── Settings — hidden on very small screens via CSS ── */}
         <button className="icon-btn">⚙️</button>
 
         {/* ── Logout ── */}

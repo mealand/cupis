@@ -68,8 +68,8 @@ const ROLE_CONFIG = {
   administrator:      { label: "Administrator",      color: theme.danger       },
 };
 
-export default function Sidebar({ page, setPage }) {
-  const { officer, role, zone, currentZone, areaCommand, signOut } = useAuth();
+export default function Sidebar({ page, setPage, isOpen }) {
+  const { officer, role, zone, currentZone, areaCommand } = useAuth();
 
   const avatarInitials = officer?.avatar_initials ?? "??";
   const fullName       = officer?.full_name       ?? "Unknown Officer";
@@ -79,44 +79,30 @@ export default function Sidebar({ page, setPage }) {
   const visibleItems   = NAV_ITEMS.filter(n => n.roles.includes(role));
 
   return (
-    <div className="sidebar">
+    <div className={`sidebar${isOpen ? " open" : ""}`}>
 
-      {/* ── Logo / Crest Area ── */}
+      {/* ── NCS flag stripe ── */}
+      <div style={{ display: "flex", height: 4, flexShrink: 0 }}>
+        <div style={{ flex: 1, background: "#1A5C2A" }} />
+        <div style={{ flex: 1, background: "#FFFFFF" }} />
+        <div style={{ flex: 1, background: "#808080" }} />
+      </div>
+
+      {/* ── Logo / Crest ── */}
       <div className="logo-area">
-        {/* NCS Flag stripe — Green | White | Grey */}
-        <div style={{
-          display:       "flex",
-          height:        4,
-          borderRadius:  2,
-          overflow:      "hidden",
-          marginBottom:  12,
-        }}>
-          <div style={{ flex: 1, background: "#1A5C2A" }} />
-          <div style={{ flex: 1, background: "#FFFFFF" }} />
-          <div style={{ flex: 1, background: "#808080" }} />
-        </div>
-
         <div className="logo-badge">
-          {/* NCS Crest */}
           <div className="logo-icon">
             <img
               src={ncsCrest}
               alt="NCS Crest"
-              style={{
-                width:     "100%",
-                height:    "100%",
-                objectFit: "contain",
-              }}
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
             />
           </div>
-
           <div>
             <div className="logo-title">CUPIS</div>
             <div className="logo-sub">NCS Police Intelligence</div>
           </div>
         </div>
-
-        {/* System online pill */}
         <div className="status-pill">
           <div className="status-dot" /> SYSTEM ONLINE
         </div>
@@ -125,27 +111,20 @@ export default function Sidebar({ page, setPage }) {
       {/* ── Zone / Visibility indicator ── */}
       {(displayZone || role === "national_commander" || role === "administrator") && (
         <div style={{
-          padding:      "8px 16px",
+          padding: "8px 16px",
           borderBottom: `1px solid ${theme.border}`,
-          display:      "flex",
-          alignItems:   "center",
-          gap:          8,
+          display: "flex", alignItems: "center", gap: 8,
         }}>
           <div style={{
-            width:     6,
-            height:    6,
-            borderRadius: "50%",
-            background:   roleConfig.color,
-            boxShadow:    `0 0 6px ${roleConfig.color}`,
-            flexShrink:   0,
+            width: 6, height: 6, borderRadius: "50%",
+            background: roleConfig.color,
+            boxShadow: `0 0 6px ${roleConfig.color}`,
+            flexShrink: 0,
           }} />
           <div>
             <div style={{
-              fontSize:   11,
-              fontWeight: 600,
-              color:      roleConfig.color,
-              fontFamily: "'Rajdhani', sans-serif",
-              letterSpacing: 1,
+              fontSize: 11, fontWeight: 600, color: roleConfig.color,
+              fontFamily: "'Rajdhani', sans-serif", letterSpacing: 1,
             }}>
               {role === "national_commander" || role === "administrator"
                 ? "NATIONAL VISIBILITY"
@@ -153,10 +132,8 @@ export default function Sidebar({ page, setPage }) {
             </div>
             {areaCommand && (
               <div style={{
-                fontSize:      9,
-                color:         theme.textMuted,
-                fontFamily:    "'Share Tech Mono', monospace",
-                letterSpacing: 0.5,
+                fontSize: 9, color: theme.textMuted,
+                fontFamily: "'Share Tech Mono', monospace", letterSpacing: 0.5,
               }}>
                 {areaCommand}
               </div>
@@ -180,17 +157,14 @@ export default function Sidebar({ page, setPage }) {
         ))}
       </div>
 
-      {/* ── Footer — Officer card ── */}
+      {/* ── Footer ── */}
       <div className="sidebar-footer">
         {/* NCS motto */}
         <div style={{
-          textAlign:     "center",
-          fontSize:      9,
-          fontFamily:    "'Share Tech Mono', monospace",
-          color:         theme.textMuted,
-          letterSpacing: 1.5,
-          marginBottom:  8,
-          textTransform: "uppercase",
+          textAlign: "center", fontSize: 9,
+          fontFamily: "'Share Tech Mono', monospace",
+          color: theme.textMuted, letterSpacing: 1.5,
+          marginBottom: 8, textTransform: "uppercase",
         }}>
           Justice and Honesty
         </div>
@@ -200,15 +174,13 @@ export default function Sidebar({ page, setPage }) {
             className="officer-avatar"
             style={{
               background: `linear-gradient(135deg, ${roleConfig.color}60, ${roleConfig.color}30)`,
-              color:      roleConfig.color,
+              color: roleConfig.color,
             }}
           >
             {avatarInitials}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="officer-name">
-              {rankDisplay} {fullName}
-            </div>
+            <div className="officer-name">{rankDisplay} {fullName}</div>
             <div className="officer-rank" style={{ color: roleConfig.color }}>
               {roleConfig.label}
             </div>
